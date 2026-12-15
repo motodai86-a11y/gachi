@@ -122,7 +122,6 @@ while(1){
 }
 //ここまで爆弾の用意
 
-
 void explosion(wchar){
     //爆弾文字　－＞　'＿'
     
