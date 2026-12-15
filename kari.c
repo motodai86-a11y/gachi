@@ -2,6 +2,9 @@
 wchar babbles[] = L"赤緑黄青"
 wchar babbles2[] = L"ｒｇｙｂ"
 wchar babbles3[] = L"ＲＧＹＢ"
+wchar bigbomb[] = L"赫碧金蒼"// 黄色の言い方は要議論
+wchar smallbomb[] = L"れぐいぶ"//英語で呼んだ時の頭文字
+
 setlocale(LC_ALL, ""); //towupperに必要？なおまじない
 
 void change_bomb(int x, int y, wchar color){ 
@@ -53,7 +56,7 @@ int scan_bomb(){
         for(int k = 0; k < 4; k++){
             for(int i = 1; i < BOARD_WIDTH + 1; i++){
                 for(int j = 1; j < BOARD_HEIGHT + 1; j++){
-                    if (b.field[i][j] = babbles2[k]){
+                    if (b.field[i][j] = babbles3[k]){
                         count++;
                     } 
                 }
@@ -63,9 +66,61 @@ int scan_bomb(){
     return count;
 }
 
-void create_bomb(int x, int y, wchar color){
-    
+//mainの中に入れたっていい
+//各色について爆弾を用意する。これが終われば、b.fieldには爆弾と、あと関係ないバブルだけが残っている。
+while(1){
+    int flg = 0//全フィールドの探査が終わって、countが3以上のものがなければwhileを抜ける。
+    int count = 0;
+    for (int a = 1; a < BOARD_WIDTH + 1; a++){
+        for(int b = 1; b < BOARD_HEIGHT + 1; b++){
+            for (int c = 0; c < 4; c++){
+                if(b.field[b][a] == babbles[c]){
+                    change_bomb(a, b, bables[c])
+                    count = scan_bomb()
+
+                    //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
+                    if(count >= 5){
+                        b.field[b][a] = bigbomb[c]
+                        for(int search_x = -1*count; search_x < count + 1; search_x++){
+                            for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                if(b.field[b + search_y][a + search_x] == babbles3[c]){
+                                    b.field[b + search_y][a + search_x] = space;
+                                    flg++
+                                }
+                            }
+                        } 
+                    }
+
+                    if(count == 4){
+                        b.field[b][a] = smallbomb[c]
+                        for(int search_x = -1*count; search_x < count + 1; search_x++){
+                            for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                if(b.field[b + search_y][a + search_x] == babbles3[c]){
+                                    b.field[b + search_y][a + search_x] = space;
+                                    flg++
+                                }
+                            }
+                        }
+                    }
+
+                    if(count == 3){
+                        for(serch_x = -2; serch_x < 3; search_x++){
+                            for(search_y = -1; search_y < 2; search_y++){
+                                if(b.field[b + search_y][a + search_x] == babbles3[c]){
+                                    b.field[b + search_y][a + search_x] = space;
+                                    flg++
+                                }
+                            }
+                        }
+                    }
+                    
+                }
+            }
+        }
+    }
+    if(flg == 0)break;
 }
+//ここまで爆弾の用意
 
 
 void explosion(wchar){
