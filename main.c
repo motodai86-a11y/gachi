@@ -82,6 +82,116 @@ void vanish(int x, int y, Board *b) {
     }
 }
 
+void s_red(int x, int y, Board *b) {
+    for(int i = x - 1; i <= x + 1; i++) {
+        for(int j = y - 1; j <= y + 1; j++) {
+            vanish(i, j, b);
+        }
+    }
+}
+void b_red(int x, int y, Board *b) {
+    for(int i = x - 2; i <= x + 2; i++) {
+        for(int j = y - 2; j <= y + 2; j++) {
+            vanish(i, j, b);
+        }
+    }
+}
+void s_greeeen(int x, int y, Board *b) {
+    for(int i = 0; i < BOARD_WIDTH; i++) {
+        vanish(i, y, b);
+    }
+}
+void b_greeeen(int x, int y, Board *b) {
+    for(int i = 0; i < BOARD_WIDTH; i++) {
+        vanish(i, y, b);
+    }
+    for(int i = 0; i < BOARD_HEIGHT; i++) {
+        vanish(x, i, b);
+    }
+}
+void sub_blue(int x, int y, Board *b) {
+    vanish(x,y,b);
+    vanish(x-1,y,b);
+    vanish(x+1,y,b);
+    vanish(x,y-1,b);
+    vanish(x,y+1,b);
+}
+void s_blue(int x, int y, Board *b) {
+    int y1 = 1+rand()%(BOARD_HEIGHT-2);
+    int x1 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x1,y1,b);
+    int y2 = 1+rand()%(BOARD_HEIGHT-2);
+    int x2 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x2,y2,b);
+}
+void b_blue(int x, int y, Board *b) {
+    int y1 = 1+rand()%(BOARD_HEIGHT-2);
+    int x1 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x1,y1,b);
+    int y2 = 1+rand()%(BOARD_HEIGHT-2);
+    int x2 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x2,y2,b);
+    int y3 = 1+rand()%(BOARD_HEIGHT-2);
+    int x3 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x3,y3,b);
+    int y4 = 1+rand()%(BOARD_HEIGHT-2);
+    int x4 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x4,y4,b);
+}
+void s_yellow(int x, int y, Board *b) {
+    for(int i = 0; i < 10; i++) {
+        int y1 = rand()%(BOARD_HEIGHT);
+        int x1 = rand()%(BOARD_WIDTH);
+        vanish(x1,y1,b);
+    }
+}
+void b_yellow(int x, int y, Board *b) {
+    for(int i = 0; i < 25; i++) {
+        int y1 = rand()%(BOARD_HEIGHT);
+        int x1 = rand()%(BOARD_WIDTH);
+        vanish(x1,y1,b);
+    }
+}
+
+void explosion(Board *b){
+    for(int i = 0; i < BOARD_HEIGHT; i++){
+        for(int j = 0; j < BOARD_WIDTH; j++){
+            if(b.field[i][j] == '赫'){
+                b.field[i][j] = space;
+                b_red(j, i, b);
+            }
+            elseif(b.field[i][j] == '碧'){
+                b.field[i][j] = space;
+                b_greeeen(j, i, b);
+            }
+            elseif(b.field[i][j] == '琥'){
+                b.field[i][j] = space;
+                b_yellow(j, i, b);
+            } 
+            elseif(b.field[i][j] == '蒼'){
+                b.field[i][j] = space;
+                b_blue(j, i, b);
+            }
+            elseif(b.field[i][j] == 'れ'){
+                b.field[i][j] = space;
+                s_red(j, i, b);
+            }
+            elseif(b.field[i][j] == 'ぐ'){
+                b.field[i][j] = space;
+                s_greeeen(j, i, b);
+            }
+            elseif(b.field[i][j] == 'い'){
+                b.field[i][j] = space;
+                s_yellow(j, i, b);
+            }
+            elseif(b.field[i][j] == 'ぶ'){
+                b.field[i][j] = space;
+                s_blue(j, i, b);
+            }
+        }
+    }
+}
+
 //
 int countbomb(int x, int y, Board *b) {
 
