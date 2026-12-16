@@ -9,6 +9,8 @@
 wchar_t space = L'＿';  //背景(何もなし)
 wchar_t wall = L'ー';
 wchar_t bubbles[] = L"赤緑黄青";
+wchar_t bigbomb[] = L"赫碧金蒼";// 黄色の言い方は要議論
+wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
 //構造体の宣言
@@ -40,6 +42,12 @@ void displayfield(Board b, Point p, int hai) {
                 for(int k=0; k<4; k++) { 
                     if(b.field[i][j]==bubbles[k]) {
                         printf("\x1b[%dm%lc\x1b[0m",31+k, L'〇');
+                    }
+                    if(b.field[i][j]==smallbomb[k]) {
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💣');
+                    }
+                    if(b.field[i][j]==bigbomb[k]) {
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💢');
                     }
                 }
             }
