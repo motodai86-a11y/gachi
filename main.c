@@ -258,7 +258,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
                     b->field[y + search_y][x + search_x] = space;
                 }
             }
-        } 
+        }
         return 1;
     } else if(count == 4) {
         b->field[y][x] = smallbomb[k];
@@ -390,24 +390,20 @@ int main(int argc, char *argv[]) {
                     level++;
                 }
                 //落としたことで3つ揃ったら消す
-<<<<<<< Updated upstream
-                change_bomb(&b, p.y, p.x, bubble);
-                
-=======
-                int flg=change_bomb(&b, p.y, p.x, bubble);
+                int flg=change_bomb(&b, p.x, tmp, bubble);
                 while(flg) {
                     drop(&b);
                     explosion(&b);
-                    flg =change_bomb(&b, p.y, p.x, bubble);
+                    flg =change_bomb(&b, p.x, tmp, bubble);
                 }
                
->>>>>>> Stashed changes
                 //爆発させる
 
                 //落とす
                 //drop(b);
                 //色抽選
-                bubble = bubbles[rand()%variety];
+                //bubble = bubbles[rand()%variety];
+                bubble = bubbles[0];
             }
             //下からせり上がる処理
             if(turn%(6-level) == 0) {
