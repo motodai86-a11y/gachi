@@ -5,8 +5,6 @@ wchar babbles3[] = L"ＲＧＹＢ"
 wchar bigbomb[] = L"赫碧金蒼"// 黄色の言い方は要議論
 wchar smallbomb[] = L"れぐいぶ"//英語で呼んだ時の頭文字//要相談
 
-setlocale(LC_ALL, ""); //towupperに必要？なおまじない
-
 void vanish(int x, int y, Board *b) {
     if((x>=0)&&(x<BOARD_WIDTH)&&(y>=0)&&(y<BOARD_HEIGHT)&&(b->field[x][y]!=bigbomb[0])&&(b->field[x][y]!=bigbomb[1])&&(b->field[x][y]!=bigbomb[2])&&(b->field[x][y]!=bigbomb[3])&&(b->field[x][y]!=smallbomb[0])&&(b->field[x][y]!=smallbomb[1])&&(b->field[x][y]!=smallbomb[2])&&(b->field[x][y]!=smallbomb[3])) {
         b->field[x][y] = space;
@@ -128,6 +126,77 @@ while(1){
 }
 //ここまで爆弾の用意
 
+void s_red(int x, int y, Board *b) {
+    for(int i = x - 1; i <= x + 1; i++) {
+        for(int j = y - 1; j <= y + 1; j++) {
+            vanish(i, j, b);
+        }
+    }
+}
+void b_red(int x, int y, Board *b) {
+    for(int i = x - 2; i <= x + 2; i++) {
+        for(int j = y - 2; j <= y + 2; j++) {
+            vanish(i, j, b);
+        }
+    }
+}
+void s_greeeen(int x, int y, Board *b) {
+    for(int i = 0; i < BOARD_WIDTH; i++) {
+        vanish(i, y, b);
+    }
+}
+void b_greeeen(int x, int y, Board *b) {
+    for(int i = 0; i < BOARD_WIDTH; i++) {
+        vanish(i, y, b);
+    }
+    for(int i = 0; i < BOARD_HEIGHT; i++) {
+        vanish(x, i, b);
+    }
+}
+void sub_blue(int x, int y, Board *b) {
+    vanish(x,y,b);
+    vanish(x-1,y,b);
+    vanish(x+1,y,b);
+    vanish(x,y-1,b);
+    vanish(x,y+1,b);
+}
+void s_blue(int x, int y, Board *b) {
+    int y1 = 1+rand()%(BOARD_HEIGHT-2);
+    int x1 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x1,y1,b);
+    int y2 = 1+rand()%(BOARD_HEIGHT-2);
+    int x2 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x2,y2,b);
+}
+void b_blue(int x, int y, Board *b) {
+    int y1 = 1+rand()%(BOARD_HEIGHT-2);
+    int x1 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x1,y1,b);
+    int y2 = 1+rand()%(BOARD_HEIGHT-2);
+    int x2 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x2,y2,b);
+    int y3 = 1+rand()%(BOARD_HEIGHT-2);
+    int x3 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x3,y3,b);
+    int y4 = 1+rand()%(BOARD_HEIGHT-2);
+    int x4 = 1+rand()%(BOARD_WIDTH-2);
+    sub_blue(x4,y4,b);
+}
+void s_yellow(int x, int y, Board *b) {
+    for(int i = 0; i < 10; i++) {
+        int y1 = rand()%(BOARD_HEIGHT);
+        int x1 = rand()%(BOARD_WIDTH);
+        vanish(x1,y1,b);
+    }
+}
+void b_yellow(int x, int y, Board *b) {
+    for(int i = 0; i < 25; i++) {
+        int y1 = rand()%(BOARD_HEIGHT);
+        int x1 = rand()%(BOARD_WIDTH);
+        vanish(x1,y1,b);
+    }
+}
+
 void explosion(Board *b){
     for(int i = 0; i < BOARD_HEIGHT; i++){
         for(int j = 0; j < BOARD_WIDTH; j++){
@@ -170,42 +239,4 @@ void explosion(Board *b){
 
 void drop(void){
     ;
-}
-
-while(1){
-    int flag = 1;
-    for{i;i<BOARDsize)  //もう変化しない時に
-        for{j
-            wchar origin_color=b.field[i][j]
-            change_bomb(i,j,b.field[i][j]);
-            count = scan_bomb(b);
-            flag *= count<3;
-            if(count >= 5){
-                b.field[i][j] = 'O';
-                for(int k){
-                    for(l){
-                        if(w)
-                        b.field[k][l] = space;
-                    }
-                }
-            if(4){
-                if(origin_color);
-                b.field[i][j]=r_bomb~y_bomb
-                space
-            }
-            if(3){
-                space
-            }
-        }
-    }
-
-    for(i){
-        for(j){
-            explosion(b.field[i][j]);
-        }
-    }
-    otosukansuu;
-    if flag=1{
-        break;
-    }
 }
