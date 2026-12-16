@@ -38,7 +38,7 @@ void displayfield(Board b, Point p, wchar_t bubble) {
     //表示関連
     system("clear");
     printf("\x1b[100m    \x1b[1mBaBBle\x1b[0m\x1b[100m \x1b[1;31mB\x1b[32mo\x1b[33mm\x1b[34mB   \x1b[0m\r\n");
-    printf("\x1b[100m   \x1b[1mScore:\x1b[0;100m %6d   \x1b[0m\r\n", score);
+    printf("\x1b[100m   \x1b[1mScore:\x1b[0;100m %5d   \x1b[0m\r\n", score);
     printf("\x1b[100m     \x1b[1mLevel:\x1b[0;100m %d     \x1b[0m\r\n", level);
     printf("\x1b[100m     \x1b[1mTurn:\x1b[0;100m %2d     \x1b[0m\r\n", turn);
 
