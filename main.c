@@ -9,6 +9,8 @@
 wchar_t space = L'＿';  //背景(何もなし)
 wchar_t wall = L'ー';
 wchar_t bubbles[] = L"赤緑黄青";
+wchar_t bigbomb[] = L"赫碧金蒼";// 黄色の言い方は要議論
+wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
 //構造体の宣言
@@ -41,6 +43,12 @@ void displayfield(Board b, Point p, int hai) {
                     if(b.field[i][j]==bubbles[k]) {
                         printf("\x1b[%dm%lc\x1b[0m",31+k, L'〇');
                     }
+                    if(b.field[i][j]==smallbomb[k]) {
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💣');
+                    }
+                    if(b.field[i][j]==bigbomb[k]) {
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💢');
+                    }
                 }
             }
         }
@@ -54,6 +62,7 @@ void displayfield(Board b, Point p, int hai) {
     printf("\x1b[90;100m%lc\x1b[0m\r\n", wall);
 }
 
+//せり上がる処理
 wchar_t *createfield() {
     static wchar_t arr[BOARD_WIDTH+1];
     for(int i=0; i<BOARD_WIDTH+1; i++) {
@@ -61,6 +70,11 @@ wchar_t *createfield() {
     }
     arr[BOARD_WIDTH] = L'\0';
     return arr;
+}
+
+//落とす処理
+Board drop(Board b) {
+    return b;
 }
 
 //ゲームオーバー時の処理
@@ -131,20 +145,13 @@ int main(int argc, char *argv[]) {
                 if((turn%20)==0) {
                     level++;
                 }
-                //揃った行を崩す
-                int flg=0;
-                for(int i=0; i<BOARD_WIDTH; i++) {
-                    if(b.field[BOARD_HEIGHT-1][i] == space) {
-                        flg=0;
-                        break;
-                    }
-                }
-                if(flg==1) {
-                    for(int i=BOARD_HEIGHT-1; i>0; i--) {
-                        wcscpy(b.field[i],b.field[i-1]);
-                    }
-                    score += 100;  //スコア加算
-                }
+                //3つ揃ったら消す
+                //change_bomb();
+               
+                //爆発させる
+
+                //落とす
+                drop(b);
                 //色抽選
                 bubble = bubbles[rand()%variety];
             }
