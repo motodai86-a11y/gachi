@@ -7,7 +7,7 @@ wchar smallbomb[] = L"れぐいぶ"//英語で呼んだ時の頭文字//要相�
 
 void vanish(int x, int y, Board *b) {
     if((x>=0)&&(x<BOARD_WIDTH)&&(y>=0)&&(y<BOARD_HEIGHT)&&(b->field[x][y]!=bigbomb[0])&&(b->field[x][y]!=bigbomb[1])&&(b->field[x][y]!=bigbomb[2])&&(b->field[x][y]!=bigbomb[3])&&(b->field[x][y]!=smallbomb[0])&&(b->field[x][y]!=smallbomb[1])&&(b->field[x][y]!=smallbomb[2])&&(b->field[x][y]!=smallbomb[3])) {
-        b->field[x][y] = space;
+        b->field[y][x] = space;
     }
 }
 
@@ -75,8 +75,8 @@ int scan_bomb(){
 while(1){
     int flg = 0//全フィールドの探査が終わって、countが3以上のものがなければwhileを抜ける。
     int count = 0;
-    for (int a = 1; a < BOARD_WIDTH + 1; a++){
-        for(int b = 1; b < BOARD_HEIGHT + 1; b++){
+    for (int a = 0; a < BOARD_WIDTH; a++){
+        for(int b = 0; b < BOARD_HEIGHT; b++){
             for (int c = 0; c < 4; c++){
                 if(b.field[b][a] == babbles[c]){
                     change_bomb(a, b, bables[c])
