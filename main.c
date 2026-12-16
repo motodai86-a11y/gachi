@@ -217,13 +217,55 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
     wchar_t R = bubbles3[k];
     int count = 1;
 
+    /**
+    int rcount = 0;
+    int num = k;
+    b->field[y][x] = r;
+    for(int k=0;k<4;k++) {
+        for(int i=0;i<BOARD_HEIGHT;i++) {
+            for(int j=0;j<BOARD_WIDTH;j++) {
+                if(b->field[i-1][j]==color || b->field[i+1][j]==color || b->field[i][j-1]==color || b->field[i][j+1]==color) {
+                    b->field[i][j] = r;
+                }
+            }
+        }
+    }
+    for(int i=0;i<BOARD_HEIGHT;i++) {
+        for(int j=0;j<BOARD_WIDTH;j++) {
+            if(b->field[i][j]==r) rcount++;
+        }
+    }
+    if(rcount>=3) {
+        for(int i=0;i<BOARD_HEIGHT;i++) {
+            for(int j=0;j<BOARD_WIDTH;j++) {
+                if(b->field[i][j]==r) vanish(j, i, b);
+            }
+        }
+        return 1;
+    } else {
+        for(int i=0;i<BOARD_HEIGHT;i++) {
+            for(int j=0;j<BOARD_WIDTH;j++) {
+                if(b->field[i][j]==r) b->field[i][j] = color;
+            }
+        }
+    }
+    if(rcount==4) {
+        b->field[y][x] = smallbomb[num];
+        return 1;
+    }
+    if(rcount==5) {
+        b->field[y][x] = bigbomb[num];
+        return 1;
+    }
+    return 0;
+    */
     b->field[y][x] = r;
     int flg = 1;
     while(flg == 1){
         //'r'を探す操作はしらみつぶしにする
         flg = 0;
-        for(int i = 0; i < BOARD_HEIGHT - 1; i++){
-            for(int j = 0; j < BOARD_WIDTH - 1; j++){
+        for(int i = 1; i < BOARD_HEIGHT; i++){
+            for(int j = 0; j < BOARD_WIDTH; j++){
                 if (b->field[i][j] == r){
                     flg=1;
                     if(b->field[i][j - 1] == color){
@@ -288,6 +330,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         }
         return 0;
     }
+    
 }
 
 //落とす処理
