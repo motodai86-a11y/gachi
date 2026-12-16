@@ -128,10 +128,45 @@ while(1){
 }
 //ここまで爆弾の用意
 
-void explosion(wchar){
-    //爆弾文字　－＞　'＿'
-    
+void explosion(Board *b){
+    for(int i = 0; i < BOARD_HEIGHT; i++){
+        for(int j = 0; j < BOARD_WIDTH; j++){
+            if(b.field[i][j] == '赫'){
+                b.field[i][j] = space;
+                b_red(j, i, b);
+            }
+            elseif(b.field[i][j] == '碧'){
+                b.field[i][j] = space;
+                b_greeeen(j, i, b);
+            }
+            elseif(b.field[i][j] == '琥'){
+                b.field[i][j] = space;
+                b_yellow(j, i, b);
+            } 
+            elseif(b.field[i][j] == '蒼'){
+                b.field[i][j] = space;
+                b_blue(j, i, b);
+            }
+            elseif(b.field[i][j] == 'れ'){
+                b.field[i][j] = space;
+                s_red(j, i, b);
+            }
+            elseif(b.field[i][j] == 'ぐ'){
+                b.field[i][j] = space;
+                s_greeeen(j, i, b);
+            }
+            elseif(b.field[i][j] == 'い'){
+                b.field[i][j] = space;
+                s_yellow(j, i, b);
+            }
+            elseif(b.field[i][j] == 'ぶ'){
+                b.field[i][j] = space;
+                s_blue(j, i, b);
+            }
+        }
+    }
 }
+
 
 void drop(void){
     ;
