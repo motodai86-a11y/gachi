@@ -38,7 +38,7 @@ void displayfield(Board b, Point p, wchar_t bubble) {
     //表示関連
     system("clear");
     printf("\x1b[100m    \x1b[1mBaBBle\x1b[0m\x1b[100m \x1b[1;31mB\x1b[32mo\x1b[33mm\x1b[34mB   \x1b[0m\r\n");
-    printf("\x1b[100m     \x1b[1mScore:\x1b[0;100m %d     \x1b[0m\r\n", score);
+    printf("\x1b[100m   \x1b[1mScore:\x1b[0;100m %6d   \x1b[0m\r\n", score);
     printf("\x1b[100m     \x1b[1mLevel:\x1b[0;100m %d     \x1b[0m\r\n", level);
     printf("\x1b[100m     \x1b[1mTurn:\x1b[0;100m %2d     \x1b[0m\r\n", turn);
 
@@ -96,6 +96,7 @@ void vanish(int x, int y, Board *b) {
     wchar_t c = b->field[y][x];
     if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
         b->field[y][x] = space2;
+        score += 50;
     }
 }
 
@@ -446,7 +447,10 @@ int main(int argc, char *argv[]) {
                             //printf("%lc",b.field[i][j]);
                             if(b.field[i][j]!=space) {
                                 int a = change_bomb(&b,j,i,b.field[i][j]);
-                                if(flg<a) flg=a;
+                                if(flg<a) {
+                                    flg=a;
+                                    score += 100;
+                                }
                             }
                         }
                     }
