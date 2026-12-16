@@ -248,51 +248,48 @@ void change_bomb(Board *b, int x, int y, wchar_t color){
 
     while(1){
         int flg = 0;//全フィールドの探査が終わって、countが3以上のものがなければwhileを抜ける。
-        int count = 0;
         for (int i = 1; i < BOARD_WIDTH + 1; i++){
             for(int j = 1; j < BOARD_HEIGHT + 1; j++){
-                for (int k = 0; k < 4; k++){
-                    if(b->field[j][i] == bubbles[k]){
-                        change_bomb(i, j, bubbles[k]);
-                        count = scan_bomb();
+                if(b->field[j][i] == bubbles[k]){
+                    change_bomb(i, j, bubbles[k]);
+                    count = scan_bomb();
 
-                        //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
-                        if(count >= 5){
-                            b.field[j][i] = bigbomb[k]
-                            for(int search_x = -1*count; search_x < count + 1; search_x++){
-                                for (int search_y = -1*count, search_y = count + 1; search_y++){
-                                    if(b.field[j + search_y][i + search_x] == babbles3[k]){
-                                        b.field[j + search_y][i + search_x] = space;
-                                        flg++
-                                    }
-                                }
-                            } 
-                        }
-
-                        if(count == 4){
-                            b.field[j][i] = smallbomb[k]
-                            for(int search_x = -1*count; search_x < count + 1; search_x++){
-                                for (int search_y = -1*count, search_y = count + 1; search_y++){
-                                    if(b.field[j + search_y][i + search_x] == babbles3[c]){
-                                        b.field[j + search_y][i + search_x] = space;
-                                        flg++
-                                    }
+                    //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
+                    if(count >= 5){
+                        b.field[j][i] = bigbomb[k]
+                        for(int search_x = -1*count; search_x < count + 1; search_x++){
+                            for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                if(b.field[j + search_y][i + search_x] == babbles3[k]){
+                                    b.field[j + search_y][i + search_x] = space;
+                                    flg++
                                 }
                             }
-                        }
-
-                        if(count == 3){
-                            for(serch_x = -2; serch_x < 3; search_x++){
-                                for(search_y = -1; search_y < 2; search_y++){
-                                    if(b.field[j + search_y][i + search_x] == babbles3[c]){
-                                        b.field[j + search_y][i + search_x] = space;
-                                        flg++
-                                    }
-                                }
-                            }
-                        }
-                        
+                        } 
                     }
+
+                    if(count == 4){
+                        b.field[j][i] = smallbomb[k]
+                        for(int search_x = -1*count; search_x < count + 1; search_x++){
+                            for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                if(b.field[j + search_y][i + search_x] == babbles3[c]){
+                                    b.field[j + search_y][i + search_x] = space;
+                                    flg++
+                                }
+                            }
+                        }
+                    }
+
+                    if(count == 3){
+                        for(serch_x = -2; serch_x < 3; search_x++){
+                            for(search_y = -1; search_y < 2; search_y++){
+                                if(b.field[j + search_y][i + search_x] == babbles3[c]){
+                                    b.field[j + search_y][i + search_x] = space;
+                                    flg++
+                                }
+                            }
+                        }
+                    }
+                    
                 }
             }
         }
