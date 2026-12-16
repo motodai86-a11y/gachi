@@ -9,6 +9,8 @@
 wchar_t space = L'＿';  //背景(何もなし)
 wchar_t wall = L'ー';
 wchar_t bubbles[] = L"赤緑黄青";
+wchar_t bubbles2[] = L"ｒｇｙｂ";
+wchar_t bubbles3[] = L"ＲＧＹＢ";
 wchar_t bigbomb[] = L"赫碧金蒼";// 黄色の言い方は要議論
 wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
@@ -44,10 +46,10 @@ void displayfield(Board b, Point p, wchar_t bubble) {
                         printf("\x1b[%dm%lc\x1b[0m",31+k, L'〇');
                     }
                     if(b.field[i][j]==smallbomb[k]) {
-                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💣');
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'爆');
                     }
                     if(b.field[i][j]==bigbomb[k]) {
-                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'💢');
+                        printf("\x1b[%dm%lc\x1b[0m",31+k, L'滅');
                     }
                 }
             }
@@ -72,49 +74,122 @@ wchar_t *createfield() {
     return arr;
 }
 
+//指定したマスを空白にする(枠外じゃないか、爆弾じゃないか検知)
+void vanish(int x, int y, Board *b) {
+    wchar_t c = b->field[y][x];
+    if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
+        b->field[x][y] = space;
+    }
+}
+
+
+int countbomb(int x, int y, Board *b) {
+    int k=0;
+    while(1) {
+        if(color == bubbles[k]) break;
+        k++;
+    }
+    b->field[y][x] = bubbles2[k];
+    int flg = 1;
+    while(flg == 1){
+        //'r'を探す操作はしらみつぶしにする
+        flg = 0;
+        for(int i = 0; i < BOARD_HEIGHT - 1; i++){
+            for(int j = 0; j < BOARD_WIDTH - 1; j++){
+                if (b->field[i][j] == bubbles2[k]){
+                    flg=1;
+                    if(b->field[i][j - 1] == bubbles[k]){
+                        b->field[i][j - 1] = bubbles2[k];
+                        count++;
+                    }
+                    if(b->field[i][j + 1] == bubbles[k]){
+                        b->field[i][j + 1] = bubbles2[k];
+                        count++;
+                    }
+                    if(b->field[i - 1][j] == bubbles[k]){
+                        b->field[i - 1][j] = bubbles2[k];
+                        count++;
+                    }
+                    if(b->field[i + 1][j] == bubbles[k]){
+                        b->field[i + 1][j] = bubbles2[k];
+                        count++;
+                    }
+                    b->field[i][j] = bubbles3[k];
+                }
+            }
+        }
+    } 
+}
+
 //3つ以上は消し、4つ以上は爆弾にする処理
 void change_bomb(Board *b, int x, int y, wchar_t color){ 
-    // p:見つけたやつ　color:対象の色
-    //この関数では、b[p.y][p.x]の色を
-    //    赤 -> 'r' -> 'R' 
-    //のように変化させる
+    //color:対象の色(赤青緑黄)
+    //b[p.y][p.x]の色を赤 -> 'r' -> 'R'のように変化させる
     //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
     //これを繰り返し、'r'が見つからなくなったら終了
     // -> scan_bomb で'R' をカウントする
-    wchar_t bubbles2[] = L"ｒｇｙｂ";
-    wchar_t bubbles3[] = L"ＲＧＹＢ";
-    int rcount = 1;
-    for(int k = 0; k < 4; k++){
-        if (color == bubbles[k]){
-            b->field[y][x] = bubbles2[k];
-            rcount = 1;
-            while(rcount != 0){
-                rcount = 0;
-                //'r'を探す操作は申し訳ないけどしらみつぶしにする。伸びしろも必要
-                for(int i = 0; i < BOARD_HEIGHT - 1; i++){
-                    for(int j = 0; j < BOARD_WIDTH - 1; j++){
-                        if (b->field[i][j] == bubbles2[k]){
-                            if(b->field[i - 1][j - 1] == bubbles[k]){
-                                b->field[i - 1][j - 1] = bubbles2[k];
-                            }
-                            if(b->field[i - 1][j + 1] == bubbles[k]){
-                                b->field[i - 1][j + 1] = bubbles2[k];
-                            }
-                            if(b->field[i + 1][j - 1] == bubbles[k]){
-                                b->field[i + 1][j - 1] = bubbles2[k];
-                            }
-                            if(b->field[i + 1][j + 1] == bubbles[k]){
-                                b->field[i + 1][j + 1] = bubbles2[k];
-                            }
-                            b->field[i][j] = bubbles3[k];
-                            rcount++;
+
+
+
+    int num = wcschr(bubbles, color) - bubbles;
+    wchar_t r = bubbles2[num];
+    wchar_t R = bubbles3[num];
+    int count = 1;
+
+    while(1){
+        int flg = 0;//全フィールドの探査が終わって、countが3以上のものがなければwhileを抜ける。
+        int count = 0;
+        for (int i = 1; i < BOARD_WIDTH + 1; i++){
+            for(int j = 1; j < BOARD_HEIGHT + 1; j++){
+                for (int k = 0; k < 4; k++){
+                    if(b->field[j][i] == bubbles[k]){
+                        change_bomb(i, j, bubbles[k]);
+                        count = scan_bomb();
+
+                        //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
+                        if(count >= 5){
+                            b.field[j][i] = bigbomb[k]
+                            for(int search_x = -1*count; search_x < count + 1; search_x++){
+                                for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                    if(b.field[j + search_y][i + search_x] == babbles3[k]){
+                                        b.field[j + search_y][i + search_x] = space;
+                                        flg++
+                                    }
+                                }
+                            } 
                         }
+
+                        if(count == 4){
+                            b.field[j][i] = smallbomb[k]
+                            for(int search_x = -1*count; search_x < count + 1; search_x++){
+                                for (int search_y = -1*count, search_y = count + 1; search_y++){
+                                    if(b.field[j + search_y][i + search_x] == babbles3[c]){
+                                        b.field[j + search_y][i + search_x] = space;
+                                        flg++
+                                    }
+                                }
+                            }
+                        }
+
+                        if(count == 3){
+                            for(serch_x = -2; serch_x < 3; search_x++){
+                                for(search_y = -1; search_y < 2; search_y++){
+                                    if(b.field[j + search_y][i + search_x] == babbles3[c]){
+                                        b.field[j + search_y][i + search_x] = space;
+                                        flg++
+                                    }
+                                }
+                            }
+                        }
+                        
                     }
                 }
-            } 
+            }
         }
+        if(flg == 0)break;
     }
 }
+
 
 //落とす処理
 Board drop(Board b) {
@@ -195,7 +270,7 @@ int main(int argc, char *argv[]) {
                 //爆発させる
 
                 //落とす
-                drop(b);
+                //drop(b);
                 //色抽選
                 bubble = bubbles[rand()%variety];
             }
