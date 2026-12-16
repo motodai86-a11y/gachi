@@ -24,8 +24,8 @@ typedef struct board {
 } Board;
 
 //バブル表示
-void displayfield(Board b, Point p, int hai) {    
-    b.field[p.y][p.x] = hai;
+void displayfield(Board b, Point p, wchar_t bubble) {    
+    b.field[p.y][p.x] = bubble;
     //上の枠表示
     for(int i=0; i<BOARD_WIDTH+1; i++) {
         printf("\x1b[90;100m%lc\x1b[0m", wall);
@@ -70,6 +70,50 @@ wchar_t *createfield() {
     }
     arr[BOARD_WIDTH] = L'\0';
     return arr;
+}
+
+//3つ以上は消し、4つ以上は爆弾にする処理
+void change_bomb(Board *b, int x, int y, wchar_t color){ 
+    // p:見つけたやつ　color:対象の色
+    //この関数では、b[p.y][p.x]の色を
+    //    赤 -> 'r' -> 'R' 
+    //のように変化させる
+    //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
+    //これを繰り返し、'r'が見つからなくなったら終了
+    // -> scan_bomb で'R' をカウントする
+    wchar_t bubbles2[] = L"ｒｇｙｂ";
+    wchar_t bubbles3[] = L"ＲＧＹＢ";
+    int rcount = 1;
+    for(int k = 0; k < 4; k++){
+        if (color == bubbles[k]){
+            b->field[y][x] = bubbles2[k];
+            rcount = 1;
+            while(rcount != 0){
+                rcount = 0;
+                //'r'を探す操作は申し訳ないけどしらみつぶしにする。伸びしろも必要
+                for(int i = 0; i < BOARD_HEIGHT - 1; i++){
+                    for(int j = 0; j < BOARD_WIDTH - 1; j++){
+                        if (b->field[i][j] == bubbles2[k]){
+                            if(b->field[i - 1][j - 1] == bubbles[k]){
+                                b->field[i - 1][j - 1] = bubbles2[k];
+                            }
+                            if(b->field[i - 1][j + 1] == bubbles[k]){
+                                b->field[i - 1][j + 1] = bubbles2[k];
+                            }
+                            if(b->field[i + 1][j - 1] == bubbles[k]){
+                                b->field[i + 1][j - 1] = bubbles2[k];
+                            }
+                            if(b->field[i + 1][j + 1] == bubbles[k]){
+                                b->field[i + 1][j + 1] = bubbles2[k];
+                            }
+                            b->field[i][j] = bubbles3[k];
+                            rcount++;
+                        }
+                    }
+                }
+            } 
+        }
+    }
 }
 
 //落とす処理
@@ -145,8 +189,8 @@ int main(int argc, char *argv[]) {
                 if((turn%20)==0) {
                     level++;
                 }
-                //3つ揃ったら消す
-                //change_bomb();
+                //落としたことで3つ揃ったら消す
+                change_bomb(&b, p.y, p.x, bubble);
                
                 //爆発させる
 
