@@ -247,13 +247,12 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
             }
         }
     } 
-
     //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
     //大爆弾
     if(count >= 5){
         b->field[y][x] = bigbomb[k];
-        for(int search_x = -1*count; search_x < count + 1; search_x++){
-            for (int search_y = -1*count; search_y <= count + 1; search_y++){
+        for(int search_x = -1*count+1; search_x <= count; search_x++){
+            for (int search_y = -1*count+1; search_y <= count; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
                     b->field[y + search_y][x + search_x] = space;
                 }
@@ -262,8 +261,8 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         return 1;
     } else if(count == 4) {
         b->field[y][x] = smallbomb[k];
-        for(int search_x = -1*count; search_x < count + 1; search_x++){
-            for (int search_y = -1*count; search_y <= count + 1; search_y++){
+        for(int search_x = -3; search_x <= 3; search_x++){
+            for (int search_y = -3; search_y <= 3; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
                     b->field[y + search_y][x + search_x] = space;
                 }
@@ -271,8 +270,8 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         }
         return 1;
     } else if(count == 3){
-        for(int search_x = -2; search_x < 3; search_x++){
-            for(int search_y = -1; search_y < 2; search_y++){
+        for(int search_x = -2; search_x <= 2; search_x++){
+            for(int search_y = -2; search_y <= 2; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
                     b->field[y + search_y][x + search_x] = space;
                 }
@@ -280,8 +279,8 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         }
         return 1;
     } else {
-        for(int search_x = -2; search_x < 3; search_x++){
-            for(int search_y = -1; search_y < 2; search_y++){
+        for(int search_x = -1; search_x <= 1; search_x++){
+            for(int search_y = -1; search_y <= 1; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
                     b->field[y + search_y][x + search_x] = color;
                 }
@@ -425,6 +424,13 @@ int main(int argc, char *argv[]) {
         }
 
         displayfield(b, p, bubble);
+
+        for(int i=0;i<BOARD_HEIGHT;i++) {
+            for(int j=0;j<BOARD_WIDTH;j++) {
+                printf("%lc",b.field[i][j]);
+            }
+            printf("\n");
+        }
 
         if ((c = getchar()) == '.') { // '.' を押すと抜ける
             break;
