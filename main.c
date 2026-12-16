@@ -202,7 +202,7 @@ void explosion(Board *b){
 }
 
 //3つ以上は消し、4つ以上は爆弾にする処理
-void change_bomb(Board *b, int x, int y, wchar_t color){ 
+int change_bomb(Board *b, int x, int y, wchar_t color){ 
     //color:対象の色(赤青緑黄)
     //b[p.y][p.x]の色を赤 -> 'r' -> 'R'のように変化させる
     //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
@@ -259,6 +259,7 @@ void change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         } 
+        return 1;
     } else if(count == 4) {
         b->field[y][x] = smallbomb[k];
         for(int search_x = -1*count; search_x < count + 1; search_x++){
@@ -268,6 +269,7 @@ void change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        return 1;
     } else if(count == 3){
         for(int search_x = -2; search_x < 3; search_x++){
             for(int search_y = -1; search_y < 2; search_y++){
@@ -276,6 +278,7 @@ void change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        return 1;
     } else {
         for(int search_x = -2; search_x < 3; search_x++){
             for(int search_y = -1; search_y < 2; search_y++){
@@ -284,6 +287,7 @@ void change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        return 0;
     }
 }
 
@@ -386,8 +390,18 @@ int main(int argc, char *argv[]) {
                     level++;
                 }
                 //落としたことで3つ揃ったら消す
+<<<<<<< Updated upstream
                 change_bomb(&b, p.y, p.x, bubble);
                 
+=======
+                int flg=change_bomb(&b, p.y, p.x, bubble);
+                while(flg) {
+                    drop(&b);
+                    explosion(&b);
+                    flg =change_bomb(&b, p.y, p.x, bubble);
+                }
+               
+>>>>>>> Stashed changes
                 //爆発させる
 
                 //落とす
