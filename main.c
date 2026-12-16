@@ -17,7 +17,7 @@ wchar_t bigbomb[] = L"赫碧琥蒼";// 黄色の言い方は要議論
 wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
-int score = 0;
+int score;
 int turn = 0;  //せり上がるまでのカウント
 int level = 1;  //レベル(1~5、カウントは5-level+1)
 int wait = 300000; //画面遷移時間
@@ -96,7 +96,7 @@ void vanish(int x, int y, Board *b) {
     wchar_t c = b->field[y][x];
     if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
         b->field[y][x] = space2;
-        score += 50*(level/2+1);
+        score += 50;//*(level/2+1);
     }
 }
 
@@ -290,6 +290,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
     //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
     //大爆弾
     if(count >= 5){
+        score += 100*(level/2+1)*count;
         for(int search_x = -1*count+1; search_x <= count; search_x++){
             for (int search_y = -1*count+1; search_y <= count; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
@@ -303,6 +304,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         usleep(wait);
         return 2;
     } else if(count == 4) {
+        score += 50*(level/2+1)*count;
         for(int search_x = -3; search_x <= 3; search_x++){
             for (int search_y = -3; search_y <= 3; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
@@ -316,6 +318,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         usleep(wait);
         return 2;
     } else if(count == 3){
+        score += 50*(level/2+1)*count;
         for(int search_x = -2; search_x <= 2; search_x++){
             for(int search_y = -2; search_y <= 2; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
@@ -394,6 +397,7 @@ int main(int argc, char *argv[]) {
     int c = space;
     wchar_t bubble = bubbles[0];
     int anim = 0; //anim=0のときのみキー入力を受け付ける
+    score=0;
 
     system("/bin/stty raw onlcr");  //enterを押さなくてもキー入力を受け付ける
     setlocale(LC_ALL, "");  //なんかおまじない
