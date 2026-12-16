@@ -7,6 +7,12 @@ wchar smallbomb[] = L"れぐいぶ"//英語で呼んだ時の頭文字
 
 setlocale(LC_ALL, ""); //towupperに必要？なおまじない
 
+void vanish(int x, int y, Board *b) {
+    if((x>=0)&&(x<BOARD_WIDTH)&&(y>=0)&&(y<BOARD_HEIGHT)&&(b->field[x][y]!=bigbomb[0])&&(b->field[x][y]!=bigbomb[1])&&(b->field[x][y]!=bigbomb[2])&&(b->field[x][y]!=bigbomb[3])&&(b->field[x][y]!=smallbomb[0])&&(b->field[x][y]!=smallbomb[1])&&(b->field[x][y]!=smallbomb[2])&&(b->field[x][y]!=smallbomb[3])) {
+        b->field[x][y] = space;
+    }
+}
+
 void change_bomb(int x, int y, wchar color){ 
     // p:見つけたやつ　color:対象の色
     //この関数では、b[p.y][p.x]の色を
