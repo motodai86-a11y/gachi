@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>  //Sleep関数
 //日本語文字列を扱う際必要
 #include <wchar.h>
 #include <locale.h>
@@ -15,6 +16,12 @@ wchar_t bigbomb[] = L"赫碧金蒼";// 黄色の言い方は要議論
 wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
+    int score = 0;
+    int turn = 0;  //せり上がるまでのカウント
+    int level = 1;  //レベル(1~5、カウントは5-level+1)
+    int wait = 500000; //画面遷移時間
+
+
 //構造体の宣言
 typedef struct point {
     int x;
@@ -27,6 +34,12 @@ typedef struct board {
 
 //バブル表示
 void displayfield(Board b, Point p, wchar_t bubble) {    
+        //表示関連
+        system("clear");
+        //printf("Press '.' to close\r\n");  
+        printf("\x1b[100m Score: %d \x1b[0m\r\n", score);
+        printf("\x1b[100m Level: %d \x1b[0m\r\n", level);
+        printf("\x1b[100m Turn: %d \x1b[0m\r\n", turn);
     b.field[p.y][p.x] = bubble;
     //上の枠表示
     for(int i=0; i<BOARD_WIDTH+1; i++) {
@@ -78,7 +91,7 @@ wchar_t *createfield() {
 void vanish(int x, int y, Board *b) {
     wchar_t c = b->field[y][x];
     if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
-        b->field[x][y] = space;
+        b->field[y][x] = space;
     }
 }
 
@@ -163,6 +176,9 @@ void b_yellow(int x, int y, Board *b) {
 }
 //爆破
 void explosion(Board *b){
+    Point p = {.x = 0, .y = 0};
+    displayfield(*b, p, bubbles[0]);
+    usleep(wait);
     for(int i = 0; i < BOARD_HEIGHT; i++){
         for(int j = 0; j < BOARD_WIDTH; j++){
             if(b->field[i][j] == L'赫'){
@@ -245,7 +261,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
-    } 
+    }
     //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
     //大爆弾
     if(count >= 5){
@@ -257,7 +273,10 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
             }
         }
         b->field[y][x] = bigbomb[k];
-        return 1;
+        Point p = {.x = x, .y = y};
+        displayfield(*b, p, color);
+        usleep(wait);
+        return 2;
     } else if(count == 4) {
         for(int search_x = -3; search_x <= 3; search_x++){
             for (int search_y = -3; search_y <= 3; search_y++){
@@ -267,7 +286,10 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
             }
         }
         b->field[y][x] = smallbomb[k];
-        return 1;
+        Point p = {.x = x, .y = y};
+        displayfield(*b, p, color);
+        usleep(wait);
+        return 2;
     } else if(count == 3){
         for(int search_x = -2; search_x <= 2; search_x++){
             for(int search_y = -2; search_y <= 2; search_y++){
@@ -276,6 +298,9 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        Point p = {.x = x, .y = y};
+        displayfield(*b, p, color);
+        usleep(wait);
         return 1;
     } else {
         for(int search_x = -1; search_x <= 1; search_x++){
@@ -318,6 +343,9 @@ void drop(Board *b){
             dest--;
         }
     }
+    Point p = {.x = 0, .y = 0};
+    displayfield(*b, p, bubbles[0]);
+    usleep(wait);
 }
 
 //ゲームオーバー時の処理
@@ -341,22 +369,12 @@ int main(int argc, char *argv[]) {
     Point p = {.x = 0, .y = 0};
     int c = space;
     wchar_t bubble = bubbles[0];
-    int score = 0;
-    int turn = 0;  //せり上がるまでのカウント
-    int level = 1;  //レベル(1~5、カウントは5-level+1)
     int anim = 0; //anim=0のときのみキー入力を受け付ける
 
     system("/bin/stty raw onlcr");  //enterを押さなくてもキー入力を受け付ける
     setlocale(LC_ALL, "");  //なんかおまじない
 
-    while(1) {
-        //表示関連
-        system("clear");
-        //printf("Press '.' to close\r\n");  
-        printf("\x1b[100m Score: %d \x1b[0m\r\n", score);
-        printf("\x1b[100m Level: %d \x1b[0m\r\n", level);
-        printf("\x1b[100m Turn: %d \x1b[0m\r\n", turn);
-        
+    while(1) {        
         //キー入力
         if(c == 'd') {
             p.x++;
@@ -391,10 +409,10 @@ int main(int argc, char *argv[]) {
                 }
                 //落としたことで3つ揃ったら消す
                 int flg=change_bomb(&b, p.x, tmp, bubble);
-                while(flg) {
+                while(flg>0) {
+                    if(flg==2) explosion(&b);
                     flg=0;
                     drop(&b);
-                    //explosion(&b);
                     for(int i=1;i<BOARD_HEIGHT;i++) {
                         for(int j=0;j<BOARD_WIDTH;j++) {
                             //printf("%lc",b.field[i][j]);
