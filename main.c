@@ -216,49 +216,6 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
     wchar_t r = bubbles2[k];
     wchar_t R = bubbles3[k];
     int count = 1;
-
-    /**
-    int rcount = 0;
-    int num = k;
-    b->field[y][x] = r;
-    for(int k=0;k<4;k++) {
-        for(int i=0;i<BOARD_HEIGHT;i++) {
-            for(int j=0;j<BOARD_WIDTH;j++) {
-                if(b->field[i-1][j]==color || b->field[i+1][j]==color || b->field[i][j-1]==color || b->field[i][j+1]==color) {
-                    b->field[i][j] = r;
-                }
-            }
-        }
-    }
-    for(int i=0;i<BOARD_HEIGHT;i++) {
-        for(int j=0;j<BOARD_WIDTH;j++) {
-            if(b->field[i][j]==r) rcount++;
-        }
-    }
-    if(rcount>=3) {
-        for(int i=0;i<BOARD_HEIGHT;i++) {
-            for(int j=0;j<BOARD_WIDTH;j++) {
-                if(b->field[i][j]==r) vanish(j, i, b);
-            }
-        }
-        return 1;
-    } else {
-        for(int i=0;i<BOARD_HEIGHT;i++) {
-            for(int j=0;j<BOARD_WIDTH;j++) {
-                if(b->field[i][j]==r) b->field[i][j] = color;
-            }
-        }
-    }
-    if(rcount==4) {
-        b->field[y][x] = smallbomb[num];
-        return 1;
-    }
-    if(rcount==5) {
-        b->field[y][x] = bigbomb[num];
-        return 1;
-    }
-    return 0;
-    */
     b->field[y][x] = r;
     int flg = 1;
     while(flg == 1){
@@ -292,7 +249,6 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
     //ここから、爆弾の用意をする。search_x, search_y はサーチ範囲を限定するもの
     //大爆弾
     if(count >= 5){
-        b->field[y][x] = bigbomb[k];
         for(int search_x = -1*count+1; search_x <= count; search_x++){
             for (int search_y = -1*count+1; search_y <= count; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
@@ -300,9 +256,9 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        b->field[y][x] = bigbomb[k];
         return 1;
     } else if(count == 4) {
-        b->field[y][x] = smallbomb[k];
         for(int search_x = -3; search_x <= 3; search_x++){
             for (int search_y = -3; search_y <= 3; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
@@ -310,6 +266,7 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
                 }
             }
         }
+        b->field[y][x] = smallbomb[k];
         return 1;
     } else if(count == 3){
         for(int search_x = -2; search_x <= 2; search_x++){
@@ -387,6 +344,7 @@ int main(int argc, char *argv[]) {
     int score = 0;
     int turn = 0;  //せり上がるまでのカウント
     int level = 1;  //レベル(1~5、カウントは5-level+1)
+    int anim = 0; //anim=0のときのみキー入力を受け付ける
 
     system("/bin/stty raw onlcr");  //enterを押さなくてもキー入力を受け付ける
     setlocale(LC_ALL, "");  //なんかおまじない
@@ -434,18 +392,20 @@ int main(int argc, char *argv[]) {
                 //落としたことで3つ揃ったら消す
                 int flg=change_bomb(&b, p.x, tmp, bubble);
                 while(flg) {
+                    flg=0;
                     drop(&b);
-                    explosion(&b);
-                    flg =change_bomb(&b, p.x, tmp, bubble);
+                    //explosion(&b);
+                    for(int i=1;i<BOARD_HEIGHT;i++) {
+                        for(int j=0;j<BOARD_WIDTH;j++) {
+                            //printf("%lc",b.field[i][j]);
+                            if(b.field[i][j]!=space) {
+                                flg=(flg || change_bomb(&b,j,i,b.field[i][j]));
+                            }
+                        }
+                    }
                 }
-               
-                //爆発させる
-
-                //落とす
-                //drop(b);
                 //色抽選
-                //bubble = bubbles[rand()%variety];
-                bubble = bubbles[0];
+                bubble = bubbles[rand()%variety];
             }
             //下からせり上がる処理
             if(turn%(6-level) == 0) {
@@ -474,6 +434,8 @@ int main(int argc, char *argv[]) {
             }
             printf("\n");
         }
+
+
 
         if ((c = getchar()) == '.') { // '.' を押すと抜ける
             break;
