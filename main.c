@@ -8,18 +8,19 @@
 #define BOARD_WIDTH 7  //横
 #define BOARD_HEIGHT 12  //縦
 wchar_t space = L'＿';  //背景(何もなし)
+wchar_t space2 = L'・';  //消えたときのエフェクト
 wchar_t wall = L'ー';
 wchar_t bubbles[] = L"赤緑黄青";
 wchar_t bubbles2[] = L"ｒｇｙｂ";
 wchar_t bubbles3[] = L"ＲＧＹＢ";
-wchar_t bigbomb[] = L"赫碧金蒼";// 黄色の言い方は要議論
+wchar_t bigbomb[] = L"赫碧琥蒼";// 黄色の言い方は要議論
 wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
     int score = 0;
     int turn = 0;  //せり上がるまでのカウント
     int level = 1;  //レベル(1~5、カウントは5-level+1)
-    int wait = 500000; //画面遷移時間
+    int wait = 300000; //画面遷移時間
 
 
 //構造体の宣言
@@ -34,24 +35,27 @@ typedef struct board {
 
 //バブル表示
 void displayfield(Board b, Point p, wchar_t bubble) {    
-        //表示関連
-        system("clear");
-        //printf("Press '.' to close\r\n");  
-        printf("\x1b[100m Score: %d \x1b[0m\r\n", score);
-        printf("\x1b[100m Level: %d \x1b[0m\r\n", level);
-        printf("\x1b[100m Turn: %d \x1b[0m\r\n", turn);
-    b.field[p.y][p.x] = bubble;
+    //表示関連
+    system("clear");
+    printf("\x1b[100m    \x1b[1mBaBBle\x1b[0m\x1b[100m \x1b[1;31mB\x1b[32mo\x1b[33mm\x1b[34mB   \x1b[0m\r\n");
+    printf("\x1b[100m     \x1b[1mScore:\x1b[0;100m %d     \x1b[0m\r\n", score);
+    printf("\x1b[100m     \x1b[1mLevel:\x1b[0;100m %d     \x1b[0m\r\n", level);
+    printf("\x1b[100m     \x1b[1mTurn:\x1b[0;100m %2d     \x1b[0m\r\n", turn);
+
+    if(p.x!=-1) b.field[p.y][p.x] = bubble;
     //上の枠表示
-    for(int i=0; i<BOARD_WIDTH+1; i++) {
+    /**for(int i=0; i<BOARD_WIDTH+1; i++) {
         printf("\x1b[90;100m%lc\x1b[0m", wall);
     }
-    printf("\x1b[90;100m%lc\x1b[0m\r\n", wall);
+    printf("\x1b[90;100m%lc\x1b[0m\r\n", wall);*/
     for(int i = 0; i < BOARD_HEIGHT; ++i) {
         //左の枠表示
         printf("\x1b[90;100m%lc\x1b[0m", wall);
         for(int j=0; j<BOARD_WIDTH; j++) {
             if(b.field[i][j]==space) {
                 printf("\x1b[30m%lc\x1b[0m", space);
+            } else if(b.field[i][j]==space2) {
+                printf("\x1b[37m%lc\x1b[0m", space2);
             } else {
                 //文字ごとに色を切り替えて表示
                 for(int k=0; k<4; k++) { 
@@ -91,7 +95,7 @@ wchar_t *createfield() {
 void vanish(int x, int y, Board *b) {
     wchar_t c = b->field[y][x];
     if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
-        b->field[y][x] = space;
+        b->field[y][x] = space2;
     }
 }
 
@@ -176,43 +180,60 @@ void b_yellow(int x, int y, Board *b) {
 }
 //爆破
 void explosion(Board *b){
-    Point p = {.x = 0, .y = 0};
-    displayfield(*b, p, bubbles[0]);
-    usleep(wait);
-    for(int i = 0; i < BOARD_HEIGHT; i++){
-        for(int j = 0; j < BOARD_WIDTH; j++){
-            if(b->field[i][j] == L'赫'){
-                b->field[i][j] = space;
-                b_red(j, i, b);
+    int flg = 1;
+    while(flg) {
+        flg=0;
+        for(int i = 1; i < BOARD_HEIGHT; i++){
+            for(int j = 0; j < BOARD_WIDTH; j++){
+                if(b->field[i][j] == bigbomb[0]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    b_red(j, i, b);
+                }
+                else if(b->field[i][j] == bigbomb[1]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    b_greeeen(j, i, b);
+                }
+                else if(b->field[i][j] == bigbomb[2]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    b_yellow(j, i, b);
+                } 
+                else if(b->field[i][j] == bigbomb[3]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    b_blue(j, i, b);
+                }
+                else if(b->field[i][j] == smallbomb[0]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    s_red(j, i, b);
+                }
+                else if(b->field[i][j] == smallbomb[1]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    s_greeeen(j, i, b);
+                }
+                else if(b->field[i][j] == smallbomb[2]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    s_yellow(j, i, b);
+                }
+                else if(b->field[i][j] == smallbomb[3]){
+                    flg=1;
+                    b->field[i][j] = space;
+                    s_blue(j, i, b);
+                }
+                else if(b->field[i][j] == space2) {
+                    b->field[i][j] = space;
+                }
             }
-            else if(b->field[i][j] == L'碧'){
-                b->field[i][j] = space;
-                b_greeeen(j, i, b);
-            }
-            else if(b->field[i][j] == L'琥'){
-                b->field[i][j] = space;
-                b_yellow(j, i, b);
-            } 
-            else if(b->field[i][j] == L'蒼'){
-                b->field[i][j] = space;
-                b_blue(j, i, b);
-            }
-            else if(b->field[i][j] == L'れ'){
-                b->field[i][j] = space;
-                s_red(j, i, b);
-            }
-            else if(b->field[i][j] == L'ぐ'){
-                b->field[i][j] = space;
-                s_greeeen(j, i, b);
-            }
-            else if(b->field[i][j] == L'い'){
-                b->field[i][j] = space;
-                s_yellow(j, i, b);
-            }
-            else if(b->field[i][j] == L'ぶ'){
-                b->field[i][j] = space;
-                s_blue(j, i, b);
-            }
+        }
+        if(flg==1) {
+            Point p = {.x = -1, .y = 0};
+            displayfield(*b, p, bubbles[0]);
+            usleep(wait);
         }
     }
 }
@@ -224,11 +245,14 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
     //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
     //これを繰り返し、'r'が見つからなくなったら終了
     // -> scan_bomb で'R' をカウントする
-    int k=0;
-    while(1) {
-        if(color == bubbles[k]) break;
-        k++;
+    int k=-1;
+    for(int i=0;i<4;i++) {
+        if(color == bubbles[i]) {
+            k=i;
+            break;
+        }
     }
+    if(k==-1) return 0;
     wchar_t r = bubbles2[k];
     wchar_t R = bubbles3[k];
     int count = 1;
@@ -268,12 +292,12 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         for(int search_x = -1*count+1; search_x <= count; search_x++){
             for (int search_y = -1*count+1; search_y <= count; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
-                    b->field[y + search_y][x + search_x] = space;
+                    b->field[y + search_y][x + search_x] = space2;
                 }
             }
         }
         b->field[y][x] = bigbomb[k];
-        Point p = {.x = x, .y = y};
+        Point p = {.x = -1, .y = 0};
         displayfield(*b, p, color);
         usleep(wait);
         return 2;
@@ -281,12 +305,12 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         for(int search_x = -3; search_x <= 3; search_x++){
             for (int search_y = -3; search_y <= 3; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
-                    b->field[y + search_y][x + search_x] = space;
+                    b->field[y + search_y][x + search_x] = space2;
                 }
             }
         }
         b->field[y][x] = smallbomb[k];
-        Point p = {.x = x, .y = y};
+        Point p = {.x = -1, .y = 0};
         displayfield(*b, p, color);
         usleep(wait);
         return 2;
@@ -294,11 +318,11 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         for(int search_x = -2; search_x <= 2; search_x++){
             for(int search_y = -2; search_y <= 2; search_y++){
                 if(b->field[y + search_y][x + search_x] == R){
-                    b->field[y + search_y][x + search_x] = space;
+                    b->field[y + search_y][x + search_x] = space2;
                 }
             }
         }
-        Point p = {.x = x, .y = y};
+        Point p = {.x = -1, .y = 0};
         displayfield(*b, p, color);
         usleep(wait);
         return 1;
@@ -312,11 +336,10 @@ int change_bomb(Board *b, int x, int y, wchar_t color){
         }
         return 0;
     }
-    
 }
 
 //落とす処理
-void drop(Board *b){
+void drop(Board *b, Point p, wchar_t bubble){
     // 左の列から順番に処理する
     for(int x = 0; x < BOARD_WIDTH; x++) {
 
@@ -327,7 +350,7 @@ void drop(Board *b){
         for(int y = BOARD_HEIGHT - 1; y >= 1; y--) {
 
             // バブルが存在する場合
-            if(b->field[y][x] != space) {
+            if(b->field[y][x] != space && b->field[y][x] != space2) {
 
                 // バブルを下にコピーする
                 b->field[dest][x] = b->field[y][x];
@@ -343,8 +366,8 @@ void drop(Board *b){
             dest--;
         }
     }
-    Point p = {.x = 0, .y = 0};
-    displayfield(*b, p, bubbles[0]);
+    Point p1 = {.x=-1,.y=0};
+    displayfield(*b, p1, bubble);
     usleep(wait);
 }
 
@@ -404,20 +427,26 @@ int main(int argc, char *argv[]) {
                 b.field[tmp][p.x] = bubble;  //バブルを落とす
                 turn++;  //せり上がるまでのカウント追加
                 //一定ターン経過でレベルアップ
-                if((turn%20)==0) {
+                if((turn%10)==0 && level < 5) {
                     level++;
                 }
                 //落としたことで3つ揃ったら消す
                 int flg=change_bomb(&b, p.x, tmp, bubble);
                 while(flg>0) {
-                    if(flg==2) explosion(&b);
+                    if(flg==2) {
+                        Point p1 = {.x=-1,.y=0};
+                        displayfield(b, p1, bubble);
+                        usleep(wait);
+                        explosion(&b);
+                    }
+                    drop(&b,p,bubble);
                     flg=0;
-                    drop(&b);
                     for(int i=1;i<BOARD_HEIGHT;i++) {
                         for(int j=0;j<BOARD_WIDTH;j++) {
                             //printf("%lc",b.field[i][j]);
                             if(b.field[i][j]!=space) {
-                                flg=(flg || change_bomb(&b,j,i,b.field[i][j]));
+                                int a = change_bomb(&b,j,i,b.field[i][j]);
+                                if(flg<a) flg=a;
                             }
                         }
                     }
@@ -446,14 +475,14 @@ int main(int argc, char *argv[]) {
 
         displayfield(b, p, bubble);
 
+        //デバッグ用
+        /**
         for(int i=0;i<BOARD_HEIGHT;i++) {
             for(int j=0;j<BOARD_WIDTH;j++) {
                 printf("%lc",b.field[i][j]);
             }
             printf("\n");
-        }
-
-
+        }*/
 
         if ((c = getchar()) == '.') { // '.' を押すと抜ける
             break;
