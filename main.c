@@ -96,7 +96,7 @@ void vanish(int x, int y, Board *b) {
     wchar_t c = b->field[y][x];
     if(wcschr(smallbomb, c) == NULL && wcschr(bigbomb, c) == NULL && 0 <= x && x < BOARD_WIDTH && 0 <= y && y < BOARD_HEIGHT) {
         b->field[y][x] = space2;
-        score += 50;
+        score += 50*(level/2+1);
     }
 }
 
