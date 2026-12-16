@@ -82,6 +82,7 @@ void vanish(int x, int y, Board *b) {
     }
 }
 
+//3X3bomb
 void s_red(int x, int y, Board *b) {
     for(int i = x - 1; i <= x + 1; i++) {
         for(int j = y - 1; j <= y + 1; j++) {
@@ -89,6 +90,7 @@ void s_red(int x, int y, Board *b) {
         }
     }
 }
+//5X5bomb
 void b_red(int x, int y, Board *b) {
     for(int i = x - 2; i <= x + 2; i++) {
         for(int j = y - 2; j <= y + 2; j++) {
@@ -96,11 +98,13 @@ void b_red(int x, int y, Board *b) {
         }
     }
 }
+//yoko
 void s_greeeen(int x, int y, Board *b) {
     for(int i = 0; i < BOARD_WIDTH; i++) {
         vanish(i, y, b);
     }
 }
+//tateyoko
 void b_greeeen(int x, int y, Board *b) {
     for(int i = 0; i < BOARD_WIDTH; i++) {
         vanish(i, y, b);
@@ -109,6 +113,7 @@ void b_greeeen(int x, int y, Board *b) {
         vanish(x, i, b);
     }
 }
+//blue用の補助関数
 void sub_blue(int x, int y, Board *b) {
     vanish(x,y,b);
     vanish(x-1,y,b);
@@ -116,6 +121,7 @@ void sub_blue(int x, int y, Board *b) {
     vanish(x,y-1,b);
     vanish(x,y+1,b);
 }
+//十字2
 void s_blue(int x, int y, Board *b) {
     int y1 = 1+rand()%(BOARD_HEIGHT-2);
     int x1 = 1+rand()%(BOARD_WIDTH-2);
@@ -124,6 +130,7 @@ void s_blue(int x, int y, Board *b) {
     int x2 = 1+rand()%(BOARD_WIDTH-2);
     sub_blue(x2,y2,b);
 }
+//十字4
 void b_blue(int x, int y, Board *b) {
     int y1 = 1+rand()%(BOARD_HEIGHT-2);
     int x1 = 1+rand()%(BOARD_WIDTH-2);
@@ -138,6 +145,7 @@ void b_blue(int x, int y, Board *b) {
     int x4 = 1+rand()%(BOARD_WIDTH-2);
     sub_blue(x4,y4,b);
 }
+//random10
 void s_yellow(int x, int y, Board *b) {
     for(int i = 0; i < 10; i++) {
         int y1 = rand()%(BOARD_HEIGHT);
@@ -145,6 +153,7 @@ void s_yellow(int x, int y, Board *b) {
         vanish(x1,y1,b);
     }
 }
+//random25
 void b_yellow(int x, int y, Board *b) {
     for(int i = 0; i < 25; i++) {
         int y1 = rand()%(BOARD_HEIGHT);
@@ -152,40 +161,40 @@ void b_yellow(int x, int y, Board *b) {
         vanish(x1,y1,b);
     }
 }
-
+//爆破
 void explosion(Board *b){
     for(int i = 0; i < BOARD_HEIGHT; i++){
         for(int j = 0; j < BOARD_WIDTH; j++){
-            if(b.field[i][j] == '赫'){
-                b.field[i][j] = space;
+            if(b->field[i][j] == L'赫'){
+                b->field[i][j] = space;
                 b_red(j, i, b);
             }
-            elseif(b.field[i][j] == '碧'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'碧'){
+                b->field[i][j] = space;
                 b_greeeen(j, i, b);
             }
-            elseif(b.field[i][j] == '琥'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'琥'){
+                b->field[i][j] = space;
                 b_yellow(j, i, b);
             } 
-            elseif(b.field[i][j] == '蒼'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'蒼'){
+                b->field[i][j] = space;
                 b_blue(j, i, b);
             }
-            elseif(b.field[i][j] == 'れ'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'れ'){
+                b->field[i][j] = space;
                 s_red(j, i, b);
             }
-            elseif(b.field[i][j] == 'ぐ'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'ぐ'){
+                b->field[i][j] = space;
                 s_greeeen(j, i, b);
             }
-            elseif(b.field[i][j] == 'い'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'い'){
+                b->field[i][j] = space;
                 s_yellow(j, i, b);
             }
-            elseif(b.field[i][j] == 'ぶ'){
-                b.field[i][j] = space;
+            else if(b->field[i][j] == L'ぶ'){
+                b->field[i][j] = space;
                 s_blue(j, i, b);
             }
         }
@@ -378,7 +387,7 @@ int main(int argc, char *argv[]) {
                 }
                 //落としたことで3つ揃ったら消す
                 change_bomb(&b, p.y, p.x, bubble);
-               
+                
                 //爆発させる
 
                 //落とす
