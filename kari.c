@@ -5,8 +5,6 @@ wchar babbles3[] = L"ＲＧＹＢ"
 wchar bigbomb[] = L"赫碧金蒼"// 黄色の言い方は要議論
 wchar smallbomb[] = L"れぐいぶ"//英語で呼んだ時の頭文字
 
-setlocale(LC_ALL, ""); //towupperに必要？なおまじない
-
 void vanish(int x, int y, Board *b) {
     if((x>=0)&&(x<BOARD_WIDTH)&&(y>=0)&&(y<BOARD_HEIGHT)&&(b->field[x][y]!=bigbomb[0])&&(b->field[x][y]!=bigbomb[1])&&(b->field[x][y]!=bigbomb[2])&&(b->field[x][y]!=bigbomb[3])&&(b->field[x][y]!=smallbomb[0])&&(b->field[x][y]!=smallbomb[1])&&(b->field[x][y]!=smallbomb[2])&&(b->field[x][y]!=smallbomb[3])) {
         b->field[x][y] = space;
@@ -170,42 +168,4 @@ void explosion(Board *b){
 
 void drop(void){
     ;
-}
-
-while(1){
-    int flag = 1;
-    for{i;i<BOARDsize)  //もう変化しない時に
-        for{j
-            wchar origin_color=b.field[i][j]
-            change_bomb(i,j,b.field[i][j]);
-            count = scan_bomb(b);
-            flag *= count<3;
-            if(count >= 5){
-                b.field[i][j] = 'O';
-                for(int k){
-                    for(l){
-                        if(w)
-                        b.field[k][l] = space;
-                    }
-                }
-            if(4){
-                if(origin_color);
-                b.field[i][j]=r_bomb~y_bomb
-                space
-            }
-            if(3){
-                space
-            }
-        }
-    }
-
-    for(i){
-        for(j){
-            explosion(b.field[i][j]);
-        }
-    }
-    otosukansuu;
-    if flag=1{
-        break;
-    }
 }
