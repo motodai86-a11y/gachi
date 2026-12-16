@@ -17,10 +17,10 @@ wchar_t bigbomb[] = L"赫碧琥蒼";// 黄色の言い方は要議論
 wchar_t smallbomb[] = L"れぐいぶ";//英語で呼んだ時の頭文字
 int variety = 4;  //色の数
 
-    int score = 0;
-    int turn = 0;  //せり上がるまでのカウント
-    int level = 1;  //レベル(1~5、カウントは5-level+1)
-    int wait = 300000; //画面遷移時間
+int score = 0;
+int turn = 0;  //せり上がるまでのカウント
+int level = 1;  //レベル(1~5、カウントは5-level+1)
+int wait = 300000; //画面遷移時間
 
 
 //構造体の宣言
@@ -38,9 +38,9 @@ void displayfield(Board b, Point p, wchar_t bubble) {
     //表示関連
     system("clear");
     printf("\x1b[100m    \x1b[1mBaBBle\x1b[0m\x1b[100m \x1b[1;31mB\x1b[32mo\x1b[33mm\x1b[34mB   \x1b[0m\r\n");
-    printf("\x1b[100m   \x1b[1mScore:\x1b[0;100m %5d   \x1b[0m\r\n", score);
+    printf("\x1b[100m   \x1b[1mScore:\x1b[0;100m %05d   \x1b[0m\r\n", score);
     printf("\x1b[100m     \x1b[1mLevel:\x1b[0;100m %d     \x1b[0m\r\n", level);
-    printf("\x1b[100m     \x1b[1mTurn:\x1b[0;100m %2d     \x1b[0m\r\n", turn);
+    printf("\x1b[100m     \x1b[1mTurn:\x1b[0;100m %02d     \x1b[0m\r\n", turn);
 
     if(p.x!=-1) b.field[p.y][p.x] = bubble;
     //上の枠表示
