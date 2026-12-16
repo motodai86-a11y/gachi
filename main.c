@@ -82,8 +82,24 @@ void vanish(int x, int y, Board *b) {
     }
 }
 
-
+//
 int countbomb(int x, int y, Board *b) {
+
+}
+
+//3つ以上は消し、4つ以上は爆弾にする処理
+void change_bomb(Board *b, int x, int y, wchar_t color){ 
+    //color:対象の色(赤青緑黄)
+    //b[p.y][p.x]の色を赤 -> 'r' -> 'R'のように変化させる
+    //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
+    //これを繰り返し、'r'が見つからなくなったら終了
+    // -> scan_bomb で'R' をカウントする
+
+    int num = wcschr(bubbles, color) - bubbles;
+    wchar_t r = bubbles2[num];
+    wchar_t R = bubbles3[num];
+    int count = 1;
+
     int k=0;
     while(1) {
         if(color == bubbles[k]) break;
@@ -119,22 +135,6 @@ int countbomb(int x, int y, Board *b) {
             }
         }
     } 
-}
-
-//3つ以上は消し、4つ以上は爆弾にする処理
-void change_bomb(Board *b, int x, int y, wchar_t color){ 
-    //color:対象の色(赤青緑黄)
-    //b[p.y][p.x]の色を赤 -> 'r' -> 'R'のように変化させる
-    //'r'を探す -> その上下左右の'赤'を 'r' に変える(この時に最初の'r'を'R'に変える)
-    //これを繰り返し、'r'が見つからなくなったら終了
-    // -> scan_bomb で'R' をカウントする
-
-
-
-    int num = wcschr(bubbles, color) - bubbles;
-    wchar_t r = bubbles2[num];
-    wchar_t R = bubbles3[num];
-    int count = 1;
 
     while(1){
         int flg = 0;//全フィールドの探査が終わって、countが3以上のものがなければwhileを抜ける。
